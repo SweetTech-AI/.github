@@ -1,0 +1,37 @@
+name: Repository validation
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validate:
+    name: Repository validation
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Validate changed source and artifact structure
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: python3 .github/scripts/validate_changed.py
+      - name: Validate profile images
+        run: |
+          python3 - <<'PYTHON'
+          from pathlib import Path
+          import re
+          import xml.etree.ElementTree as ET
+          profile = Path('profile/README.md').read_text()
+          assert profile.strip(), 'Empty organization profile'
+          images = re.findall(r'https://raw\.githubusercontent\.com/SweetTech-AI/\.github/main/([^"?]+)', profile)
+          assert images, 'Expected local profile images'
+          for image in images:
+              assert Path(image).is_file(), f'Missing profile asset: {image}'
+          for image in Path('profile').rglob('*.svg'):
+              ET.parse(image)
+          PYTHON
