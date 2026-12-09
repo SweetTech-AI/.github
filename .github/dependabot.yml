@@ -1,0 +1,24 @@
+# Dependabot: weekly version updates for every dependency ecosystem in this repository
+# (SweetTech-AI/SweetOS#19771, the December 2026 security review).
+#
+# This repository's only dependencies are the GitHub Actions its workflow pins by commit SHA.
+# Without this file nothing moves those pins forward. All action updates arrive as one grouped
+# pull request a week. Same conventions as SweetOS's own .github/dependabot.yml and the other
+# repositories' files from #19771.
+
+version: 2
+updates:
+  # ---- GitHub Actions ----
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: '06:00'
+      timezone: America/New_York
+    commit-message:
+      prefix: ci(deps)
+    groups:
+      actions:
+        applies-to: version-updates
+        patterns: ['*']
